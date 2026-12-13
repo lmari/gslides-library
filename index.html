@@ -14,33 +14,58 @@
       >Libreria
       <select id="library"></select
     ></label>
-    <button id="options">Impostazioni</button
-    ><button id="connect">Connetti Drive</button>
+    <button id="options" aria-controls="setup" aria-expanded="true">
+      Impostazioni
+    </button>
   </header>
-  <section id="setup">
-    <label hidden id="naming"
-      >Nome nuova libreria<input
-        id="name"
-        maxlength="80"
-        placeholder="Es. Filosofia della scienza"
-    /></label>
-    <label
-      >ID client OAuth Google<input
-        id="client"
-        placeholder="…apps.googleusercontent.com"
-    /></label>
-    <label
-      >Cartelle Drive · un URL o ID per riga<textarea id="roots"></textarea>
-    </label>
-    <label>Cartelle escluse<textarea id="excluded"></textarea></label>
-    <label
-      ><input type="checkbox" checked id="recursive" /> Includi
-      sottocartelle</label
+  <section id="setup" aria-label="Impostazioni">
+    <div id="connection" role="group" aria-labelledby="driveHeading">
+      <h2 id="driveHeading">Connessione a Google Drive</h2>
+      <label
+        >ID client OAuth Google<input
+          id="client"
+          placeholder="…apps.googleusercontent.com"
+      /></label>
+      <button id="connect">Connetti Drive</button>
+    </div>
+    <div
+      id="librarySettings"
+      role="group"
+      aria-labelledby="libraryHeading"
+      hidden
     >
-    <div id="actions">
-      <button id="rename" hidden>Rinomina libreria</button>
-      <button id="trash" hidden>Cancella indice…</button>
-      <button id="update" hidden disabled>Aggiorna indice</button>
+      <h2 id="libraryHeading">Libreria corrente</h2>
+      <label hidden id="naming"
+        >Nome nuova libreria<input
+          id="name"
+          maxlength="80"
+          placeholder="Es. Filosofia della scienza"
+      /></label>
+      <div class="folders">
+        <label
+          >Cartelle da indicizzare<textarea
+            rows="3"
+            placeholder="Un URL o ID per riga"
+            id="roots"
+          ></textarea>
+        </label>
+        <label
+          >Cartelle escluse<textarea
+            rows="3"
+            placeholder="Un URL o ID per riga"
+            id="excluded"
+          ></textarea>
+        </label>
+      </div>
+      <label
+        ><input type="checkbox" checked id="recursive" /> Includi
+        sottocartelle</label
+      >
+      <div id="actions">
+        <button id="update" hidden disabled>Aggiorna indice</button>
+        <button id="rename" hidden>Rinomina libreria</button>
+        <button id="trash" hidden>Cancella indice…</button>
+      </div>
     </div>
   </section>
   <progress id="progress" hidden aria-label="Aggiornamento indice"></progress>

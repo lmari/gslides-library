@@ -10,7 +10,11 @@ let api,
   active;
 const message = (t) => ($("status").textContent = t);
 $("client").value = localStorage.getItem("gslides-client") || "";
-$("options").onclick = () => ($("setup").hidden = !$("setup").hidden);
+function showSettings(visible) {
+  $("setup").hidden = !visible;
+  $("options").setAttribute("aria-expanded", String(visible));
+}
+$("options").onclick = () => showSettings($("setup").hidden);
 function ids(key) {
   return $(key)
     .value.trim()
@@ -47,6 +51,11 @@ function picker() {
   $("library").value = file?.id || "";
   $("rename").hidden = $("trash").hidden = !file;
   $("picker").hidden = !api;
+  $("librarySettings").hidden = !api;
+  $("libraryHeading").textContent = file
+    ? "Libreria corrente · " + libraryName(file)
+    : "Nuova libreria";
+  $("client").readOnly = !!api;
   $("naming").hidden = !api || !!file;
   $("update").textContent = file ? "Aggiorna indice" : "Crea e indicizza";
 }
@@ -61,7 +70,7 @@ function selectLibrary(data) {
   dirty = false;
   picker();
   display(data.index);
-  $("setup").hidden = !!c;
+  showSettings(!c);
   if (!file)
     message("Scegli un nome e le cartelle, poi premi Crea e indicizza.");
 }
@@ -143,6 +152,7 @@ async function run(fn) {
     "rename",
     "trash",
     "library",
+    "client",
     "connect",
     "update",
   ])
@@ -151,13 +161,14 @@ async function run(fn) {
     await fn();
   } catch (e) {
     message("Operazione interrotta · " + e.message);
-    $("setup").hidden = false;
+    showSettings(true);
   } finally {
     for (const id of [...controls, "rename", "trash", "library"])
       $(id).disabled = false;
     $("library").value = file?.id || "";
     $("progress").hidden = true;
     $("update").hidden = !api;
+    $("client").disabled = false;
     $("connect").disabled = false;
     $("update").disabled = !api;
   }
@@ -172,9 +183,9 @@ $("connect").onclick = () =>
       $("name").value = "";
       $("roots").value = $("excluded").value = "";
       display({ decks: [] });
-      $("options").after($("connect"));
+
       $("connect").textContent = "Connetti Drive";
-      $("setup").hidden = false;
+      showSettings(true);
       message("Disconnesso");
       return;
     }
@@ -192,7 +203,7 @@ $("connect").onclick = () =>
     api = session;
     libraries = items;
     selectLibrary(data);
-    $("actions").prepend($("connect"));
+
     $("connect").textContent = "Disconnetti";
   });
 $("update").onclick = () =>
@@ -259,7 +270,7 @@ $("update").onclick = () =>
     dirty = false;
     rememberFile();
     display(index);
-    $("setup").hidden = true;
+    showSettings(false);
   });
 function options(key, label, items) {
   $(key).replaceChildren(

@@ -44,7 +44,7 @@ Il menu **Libreria** in alto apre un indice alla volta. Se avevi già un indice,
 
 Una presentazione può appartenere a più librerie. Ricerca e aggiornamento riguardano solo quella aperta.
 
-In **Impostazioni** trovi due comandi per la libreria selezionata.
+In **Impostazioni**, il riquadro **Connessione a Google Drive** contiene l’ID client e il comando di connessione o disconnessione. Per cambiare ID, disconnettiti prima. Dopo l’accesso, il riquadro **Libreria corrente** mostra il nome della libreria, le cartelle, le esclusioni e il comando di aggiornamento. Qui trovi anche due comandi per la libreria selezionata.
 
 - **Rinomina libreria** cambia il nome del file JSON su Drive senza rileggere i deck. Scegli un nome univoco di massimo 80 caratteri.
 - **Cancella indice…** chiede conferma e sposta nel cestino di Drive solo quel file JSON, comprese le impostazioni della libreria. Le presentazioni e le altre librerie restano intatte. Si apre un’altra libreria, oppure il modulo di creazione se hai rimosso l’ultima. Per recuperare un indice ancora nel cestino, ripristinalo in Drive e riconnettiti all’app.

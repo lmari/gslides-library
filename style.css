@@ -11,8 +11,7 @@ body {
 }
 header,
 footer,
-nav,
-section {
+nav {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -50,15 +49,70 @@ button:disabled {
   background: #09695e;
   color: white;
 }
-section {
-  margin-top: 20px;
-  padding: 18px;
-  background: #e2ebef;
+#setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  margin-top: 18px;
   font-size: 14px;
+  align-items: start;
 }
-section label {
-  flex: 1;
-  min-width: 190px;
+#setup > div {
+  background: white;
+  border: 1px solid #dce5eb;
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 0;
+}
+#connection:has(+ [hidden]) {
+  grid-column: 1/-1;
+  max-width: 560px;
+  width: 100%;
+}
+#setup h2 {
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+#client:read-only {
+  background: #f3f5f8;
+  color: #496377;
+}
+#connect,
+#actions {
+  margin-top: 14px;
+}
+#connection:has(+ [hidden]) #connect {
+  background: #09695e;
+  color: white;
+}
+.folders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.folders textarea {
+  resize: vertical;
+}
+#naming {
+  display: block;
+  margin-bottom: 12px;
+}
+#actions #trash {
+  margin-left: auto;
+}
+@media (max-width: 850px) {
+  #setup {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .folders {
+    grid-template-columns: 1fr;
+  }
+  #actions #trash {
+    margin-left: 0;
+  }
 }
 textarea,
 #client {
@@ -147,7 +201,7 @@ h2 {
   overflow-wrap: anywhere;
 }
 [hidden] {
-  display: none;
+  display: none !important;
 }
 @media (max-width: 760px) {
   main {
