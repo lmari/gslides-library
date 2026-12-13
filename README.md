@@ -17,13 +17,20 @@ Apri [localhost:8000](http://localhost:8000). Non occorrono npm o una compilazio
 ## Google Cloud · una volta sola
 
 1. Nella [console](https://console.cloud.google.com/) scegli o crea il progetto. Abilita Google Drive API e Google Slides API nella libreria delle API.
-2. In Google Auth Platform configura Branding e Audience. Per un progetto esterno in modalità Test aggiungi l’account Google che userai fra gli utenti di prova.
+2. Configura **Branding** in Google Auth Platform, poi apri [Audience](https://console.cloud.google.com/auth/audience) nello stesso progetto del client OAuth. Se **User type** è **External** e **Publishing status** è **Testing**, abilita il tuo account anche se sei il proprietario del progetto.
+   - Scorri fino a **Test users** e seleziona **+ Add users**.
+   - Inserisci l’indirizzo dell’account Google che userai per accedere a Drive e premi **Save**.
+   - Verifica che l’indirizzo compaia nell’elenco e scegli lo stesso account quando premi **Connetti Drive**.
 3. In Data Access aggiungi gli ambiti seguenti, con prefisso `https://www.googleapis.com/auth/`.
    - `drive.metadata.readonly` per elencare cartelle e file.
    - `presentations.readonly` per leggere le presentazioni.
    - `drive.file` per creare e aggiornare il file dell’indice.
 4. In Clients crea un client OAuth di tipo Applicazione web con origine JavaScript autorizzata `http://localhost:8000`. Se usi GitHub Pages aggiungi anche l’origine HTTPS del sito senza percorso. Puoi usare Pages servendo la radice di main. Usa solo origini che controlli.
 5. Incolla nell’app il solo ID client che termina in `.apps.googleusercontent.com`. Non inserire mai un client secret. Premi **Connetti Drive** e concedi tutti e tre gli ambiti. Se il popup è bloccato abilitalo per il sito.
+
+### Accesso bloccato al primo collegamento
+
+Se Google mostra “Access blocked: gslides-library has not completed the Google verification process” con `403 access_denied`, confronta l’indirizzo mostrato nella pagina di errore con l’elenco **Test users** del progetto. Se manca, aggiungilo come indicato al punto 2 e riprova **Connetti Drive**. Per questa prova puoi lasciare l’app in modalità **Testing** senza pubblicarla né richiedere la verifica di Google.
 
 ## Prima ricerca
 
