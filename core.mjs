@@ -19,6 +19,13 @@ export function slide(s, i) {
   return {
     id: s.objectId,
     number: i + 1,
+    title:
+      (s.pageElements || [])
+        .filter((e) =>
+          ["TITLE", "CENTERED_TITLE"].includes(e.shape?.placeholder?.type),
+        )
+        .map((e) => read(e.shape.text))
+        .find(Boolean) || "",
     text: extract(s.pageElements).join("\n"),
     notes: read(
       n?.pageElements?.find(
@@ -34,7 +41,10 @@ export async function sync(old, files, load, status) {
     status(decks.length + 1, files.length, f.name);
     const d = cache.get(f.id);
     const slides =
-      d && d.modifiedTime === f.modifiedTime && d.version === f.version
+      d &&
+      d.slides.every((s) => typeof s.title === "string") &&
+      d.modifiedTime === f.modifiedTime &&
+      d.version === f.version
         ? d.slides
         : (await load(f.id)).slides.map(slide);
     decks.push({ ...f, slides });

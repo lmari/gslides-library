@@ -21,7 +21,13 @@ test("gruppi, tabelle e sole note del relatore", () => {
     },
     0,
   );
-  assert.deepEqual(s, { id: "p", number: 1, text: "A\nB", notes: "C" });
+  assert.deepEqual(s, {
+    id: "p",
+    number: 1,
+    title: "",
+    text: "A\nB",
+    notes: "C",
+  });
 });
 test("frasi, AND e OR", () => {
   const w = terms('"machine learning" Esempi');
@@ -116,4 +122,31 @@ test("apertura, creazione, aggiornamento e conflitto", async () => {
   assert.deepEqual((await session.open()).index, index);
   assert.equal((await session.save(f, index)).version, "2");
   await assert.rejects(session.save(f, index), /cambiato/);
+});
+test("titoli espliciti anche dopo il corpo e migrazione singola", async () => {
+  for (const type of ["TITLE", "CENTERED_TITLE"]) {
+    const f = { id: "a", name: "A", version: "1" };
+    const old = [{ ...f, slides: [{ text: "Corpo" }] }];
+    const load = async () => ({
+      slides: [
+        {
+          pageElements: [
+            { shape: { text: text("Corpo") } },
+            { shape: { placeholder: { type }, text: text("Titolo") } },
+          ],
+        },
+      ],
+    });
+    const rebuilt = await sync(old, [f], load, () => {});
+    assert.equal(rebuilt[0].slides[0].title, "Titolo");
+    assert.deepEqual(
+      await sync(
+        rebuilt,
+        [f],
+        () => assert.fail(),
+        () => {},
+      ),
+      rebuilt,
+    );
+  }
 });

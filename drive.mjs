@@ -164,7 +164,7 @@ export function drive(token) {
     request(
       "https://slides.googleapis.com/v1/presentations/" +
         id +
-        "?fields=slides(objectId,pageElements(shape(text),table,wordArt,elementGroup),slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))))",
+        "?fields=slides(objectId,pageElements(shape(text,placeholder),table,wordArt,elementGroup),slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))))",
     );
   return { open, scan, save, load };
 }

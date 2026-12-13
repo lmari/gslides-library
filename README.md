@@ -49,3 +49,9 @@ Lo stesso progetto OAuth ritrova il file tramite una proprietà privata di Drive
 Con Node.js 22 o successivo esegui `node --test test.mjs`. I test simulano Drive. Per una verifica reale aggiorna due volte, aggiungi un deck di prova, modificalo e spostalo fuori dalla cartella, aggiornando dopo ogni operazione.
 
 Licenza MPL 2.0. Vedi LICENSE.
+
+## Elenco per presentazione
+
+Apri un deck con un clic sul nome o con Invio. Il contatore indica quante slide corrispondono alla ricerca rispetto al totale. Un solo deck o una ricerca con al massimo 60 risultati si apre automaticamente. Le frecce ↑ e ↓ aprono anche i deck chiusi scorrendo i risultati.
+
+Ogni riga mostra numero e titolo del segnaposto Google Slides. In assenza di titolo compare in corsivo un estratto della prima riga di testo disponibile. Se usavi già l’app, premi **Aggiorna indice** una volta per acquisire i titoli anche dai deck invariati. Gli aggiornamenti successivi tornano incrementali.

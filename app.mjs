@@ -6,7 +6,6 @@ let api,
   decks = [],
   hits = [],
   selected = -1,
-  shown = 0,
   words = [],
   active;
 const message = (t) => ($("status").textContent = t);
@@ -163,8 +162,7 @@ function search() {
   document.querySelector("iframe").src = "about:blank";
   $("detail").textContent = $("title").textContent = "";
   $("edit").removeAttribute("href");
-  shown = 0;
-  more();
+  renderDecks();
 }
 function highlight(node, text) {
   node.replaceChildren();
@@ -186,51 +184,91 @@ function highlight(node, text) {
     pos = i + n;
   }
 }
-function more() {
-  $("more")?.remove();
-  const end = Math.min(shown + 60, hits.length);
-  for (; shown < end; shown++) {
-    const i = shown,
-      { d, s, text } = hits[i],
-      b = document.createElement("button"),
-      label = document.createElement("small");
-    label.textContent = d.name + " · " + s.number;
-    const start = Math.max(
-      0,
-      Math.min(
-        ...words
-          .map((w) => text.toLowerCase().indexOf(w))
-          .filter((v) => v >= 0),
-        text.length && words.length ? text.length : 0,
-      ) - 45,
-    );
-    highlight(
-      b,
-      (start ? "…" : "") +
-        (text.slice(start, start + 160) || "Slide senza testo") +
-        (text.length > start + 160 ? "…" : ""),
-    );
-    b.prepend(label);
-    b.onclick = () => choose(i);
-    $("results").append(b);
-  }
-  if (shown < hits.length) {
-    const button = document.createElement("button");
-    button.id = "more";
-    button.textContent = "Mostra altri risultati";
-    button.onclick = more;
-    $("results").append(button);
+function renderDecks() {
+  const groups = new Map();
+  hits.forEach((hit, i) => {
+    if (!groups.has(hit.d)) groups.set(hit.d, []);
+    groups.get(hit.d).push(i);
+  });
+  $("count").textContent =
+    groups.size + " deck · " + hits.length + " slide · ↑ ↓";
+  for (const [d, indices] of groups) {
+    const group = document.createElement("details");
+    const head = document.createElement("summary");
+    head.textContent = d.name;
+    head.title = d.path;
+    const count = document.createElement("span");
+    count.textContent =
+      indices.length === d.slides.length
+        ? indices.length
+        : indices.length + " / " + d.slides.length;
+    head.append(count);
+    group.append(head);
+    // Build rows only on first expansion, including keyboard navigation.
+    const expand = () => {
+      if (group.children.length > 1) return;
+      for (const i of indices) {
+        const hit = hits[i],
+          { s, text } = hit;
+        const b = document.createElement("button");
+        hit.button = b;
+        const title = s.title?.replace(/\s+/g, " ").trim();
+        const line =
+          s.text
+            .split("\n")
+            .find((t) => t.trim())
+            ?.trim() || "";
+        const label =
+          title ||
+          (line.length > 95 ? line.slice(0, 95) + "…" : line) ||
+          "Senza testo";
+        highlight(b, label);
+        const number = document.createElement("span");
+        number.textContent = s.number;
+        b.prepend(number);
+        if (!title) b.className = "excerpt";
+        if (words.length) {
+          const offsets = words
+            .filter((w) => !label.toLowerCase().includes(w))
+            .map((w) => text.toLowerCase().indexOf(w))
+            .filter((n) => n >= 0);
+          if (offsets.length) {
+            const start = Math.max(0, Math.min(...offsets) - 42);
+            const excerpt = document.createElement("small");
+            highlight(
+              excerpt,
+              (start ? "…" : "") +
+                text.slice(start, start + 140) +
+                (text.length > start + 140 ? "…" : ""),
+            );
+            b.append(excerpt);
+          }
+        }
+        b.onclick = () => choose(i);
+        group.append(b);
+      }
+    };
+    for (const i of indices) Object.assign(hits[i], { group, expand });
+    group.ontoggle = () => {
+      if (group.open) expand();
+    };
+    if (groups.size === 1 || (words.length && hits.length <= 60)) {
+      group.open = true;
+      expand();
+    }
+    $("results").append(group);
   }
 }
 function choose(i) {
-  if (!hits[i]) return;
-  if (i >= shown) more();
-  const list = $("results").children;
-  list[selected]?.removeAttribute("aria-current");
+  const hit = hits[i];
+  if (!hit) return;
+  hits[selected]?.button?.removeAttribute("aria-current");
   selected = i;
-  list[i].setAttribute("aria-current", "true");
-  list[i].scrollIntoView({ block: "nearest" });
-  preview(hits[i].d, hits[i].s);
+  hit.group.open = true;
+  hit.expand();
+  hit.button.setAttribute("aria-current", "true");
+  hit.button.scrollIntoView({ block: "nearest" });
+  preview(hit.d, hit.s);
 }
 function preview(d, s) {
   active = { d, s };

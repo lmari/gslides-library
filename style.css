@@ -159,3 +159,47 @@ h2 {
     margin-top: 12px;
   }
 }
+#results summary {
+  cursor: pointer;
+  padding: 12px 8px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  border-top: 1px solid #e1e9ed;
+}
+#results summary:hover,
+#results details[open] summary {
+  background: #edf5f5;
+}
+#results summary::marker {
+  color: #09695e;
+}
+#results summary span {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 12px;
+  background: #dcece9;
+  color: #125a53;
+  font-size: 13px;
+}
+#results details button {
+  position: relative;
+  padding-left: 52px;
+  font-size: 15px;
+}
+#results button span {
+  position: absolute;
+  left: 4px;
+  width: 36px;
+  text-align: right;
+  font: 14px system-ui;
+  color: #496377;
+}
+#results .excerpt {
+  font-style: italic;
+}
+#results small {
+  font-weight: 400;
+  font-style: normal;
+  margin-top: 4px;
+}
