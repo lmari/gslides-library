@@ -34,15 +34,21 @@ Se Google mostra “Access blocked: gslides-library has not completed the Google
 
 ## Prima ricerca
 
-Incolla in Impostazioni gli URL delle cartelle Drive, uno per riga. Per una prova scegli una cartella piccola e disabilita le sottocartelle. Le esclusioni accettano URL o ID. Dopo la connessione trovi **Aggiorna indice** e **Disconnetti** in **Impostazioni**. Premi **Aggiorna indice** e lascia aperta la pagina. La barra indica prima la scansione delle cartelle, poi la percentuale di deck elaborati (inclusi quelli invariati), infine il salvataggio su Drive. La scansione riguarda le presentazioni native, ignora i collegamenti e non modifica gli originali.
+Incolla in Impostazioni gli URL delle cartelle Drive, uno per riga. Per una prova scegli una cartella piccola e disabilita le sottocartelle. Le esclusioni accettano URL o ID. Al primo accesso scegli il nome della libreria. Premi **Crea e indicizza** (per una libreria esistente, **Aggiorna indice**) e lascia aperta la pagina. La barra indica prima la scansione delle cartelle, poi la percentuale di deck elaborati (inclusi quelli invariati), infine il salvataggio su Drive. La scansione riguarda le presentazioni native, ignora i collegamenti e non modifica gli originali.
 
 Cerca parole in qualsiasi ordine oppure una frase fra virgolette. Scegli tutte le parole o almeno una. La ricerca ignora le maiuscole e trova anche parti di parole. Il filtro cartella indica la cartella diretta. Usa ↑ e ↓ per scorrere i risultati, Precedente e Successiva per esplorare il deck. L’anteprima mostra la slide intera senza animazioni. Google Slides genera un PNG su richiesta solo per la slide selezionata. L’app non salva immagini o URL nell’indice. In caso di problemi usa il link diretto. Testo nelle immagini e OCR non sono inclusi.
 
+## Più librerie
+
+Il menu **Libreria** in alto apre un indice alla volta. Se avevi già un indice, compare come **Principale** senza migrazione. Scegli **+ Nuova libreria**, indica un nome distinto e le cartelle in **Impostazioni**, poi premi **Crea e indicizza**. La nuova libreria viene salvata solo dopo la scansione. Se cambi libreria la ricerca si azzera e vengono ripristinate le impostazioni del nuovo indice.
+
+Una presentazione può appartenere a più librerie. Ricerca e aggiornamento riguardano solo quella aperta. Per rinominare una libreria puoi rinominare il suo file su Drive mantenendo il formato `gslides-library - Nome.index.json`, poi disconnetterti e riconnetterti. Per rimuoverla dal menu sposta nel cestino solo il relativo indice e riconnettiti. I deck originali restano intatti.
+
 ## Dati e aggiornamenti
 
-L’app crea nella radice di Il mio Drive un file `gslides-library.index.json` con configurazione, data e presentazioni. Ogni presentazione contiene id, nome, percorso, versione e slide con id, numero, testo e note. La casella Note controlla solo la ricerca e la visualizzazione. L’indice contiene anche le note private. Evita di condividerlo o pubblicarlo su GitHub.
+L’app crea nella radice di Il mio Drive un file JSON per libreria (`gslides-library.index.json` per Principale) con configurazione, data e presentazioni. Ogni presentazione contiene id, nome, percorso, versione e slide con id, numero, testo e note. La casella Note controlla solo la ricerca e la visualizzazione. L’indice contiene anche le note private. Evita di condividerlo o pubblicarlo su GitHub.
 
-Lo stesso progetto OAuth ritrova il file tramite una proprietà privata di Drive. A ogni connessione legge l’indice esistente. Aggiorna indice rilegge solo i deck nuovi o cambiati, richiede conferma per le rimozioni dall’indice e salva dopo la scansione completa. Se una radice è stata eliminata toglila dalle impostazioni. Evita aggiornamenti simultanei. Con una sessione scaduta disconnettiti, riconnettiti e ripeti. Solo l’ID client viene memorizzato nel localStorage. Disconnetti chiude la sessione dell’app senza disconnettere Google.
+Lo stesso progetto OAuth ritrova il file tramite una proprietà privata di Drive. A ogni connessione legge l’indice esistente. Aggiorna indice rilegge solo i deck nuovi o cambiati, richiede conferma per le rimozioni dall’indice e salva dopo la scansione completa. Se una radice è stata eliminata toglila dalle impostazioni. Evita aggiornamenti simultanei. Con una sessione scaduta disconnettiti, riconnettiti e ripeti. Il browser memorizza nel localStorage l’ID client e l’ID dell’ultima libreria selezionata per riaprirla alla connessione successiva. Disconnetti chiude la sessione dell’app senza disconnettere Google.
 
 ## Verifica
 

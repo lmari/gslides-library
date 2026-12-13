@@ -10,10 +10,20 @@
   <script type="module" src="app.mjs"></script>
   <header>
     <h1>Slide Library</h1>
+    <label hidden id="picker"
+      >Libreria
+      <select id="library"></select
+    ></label>
     <button id="options">Impostazioni</button
     ><button id="connect">Connetti Drive</button>
   </header>
   <section id="setup">
+    <label hidden id="naming"
+      >Nome nuova libreria<input
+        id="name"
+        maxlength="80"
+        placeholder="Es. Filosofia della scienza"
+    /></label>
     <label
       >ID client OAuth Google<input
         id="client"

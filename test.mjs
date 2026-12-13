@@ -163,3 +163,40 @@ test("anteprima statica della pagina richiesta", async () => {
     "https://example.org/image",
   );
 });
+test("librerie indipendenti, compatibilità, conflitti e duplicati", async () => {
+  const session = drive("test");
+  const a = { id: "a", name: "gslides-library.index.json", version: "1" };
+  const b = {
+    id: "b",
+    name: "gslides-library - Corso.index.json",
+    version: "2",
+  };
+  const index = { version: 1, decks: [] };
+  global.fetch = async (url, o) => {
+    if (o.method === "POST") {
+      assert(o.body.includes(b.name));
+      return Response.json(b);
+    }
+    if (o.method === "PATCH") {
+      assert(url.includes("/b?"));
+      return Response.json({ ...b, version: "3" });
+    }
+    if (url.endsWith("alt=media")) {
+      assert(url.includes("/b?"));
+      return Response.json(index);
+    }
+    return Response.json({ files: [a] });
+  };
+  assert.deepEqual(await session.save(null, index, "Corso"), b);
+  const fetchOne = global.fetch;
+  global.fetch = (url, o) =>
+    url.includes("pageSize")
+      ? Response.json({ files: [a, b] })
+      : fetchOne(url, o);
+  assert.deepEqual((await session.open("b")).file, b);
+  assert.equal((await session.save(b, index)).version, "3");
+  await assert.rejects(session.save({ ...b, version: "1" }, index), /cambiato/);
+  await assert.rejects(session.save(null, index, "corso"), /in uso/);
+  await assert.rejects(session.save(null, index, "Principale"), /in uso/);
+  await assert.rejects(session.open("c"), /non disponibile/);
+});

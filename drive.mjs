@@ -1,3 +1,9 @@
+export function libraryName(file) {
+  const name = file.name || "gslides-library.index.json";
+  return name === "gslides-library.index.json"
+    ? "Principale"
+    : name.replace(/^gslides-library - /, "").replace(/\.index\.json$/, "");
+}
 const api = "https://www.googleapis.com/drive/v3/files";
 const folder = "application/vnd.google-apps.folder";
 const scopes = [
@@ -110,11 +116,10 @@ export function drive(token) {
     list(
       "appProperties has { key='gslidesLibrary' and value='index-v1' } and 'me' in owners",
     );
-  async function open() {
-    const items = await lookup();
-    if (items.length > 1)
-      throw Error("Più indici su Drive. Verifica le copie.");
-    const file = items[0];
+  async function open(id, items) {
+    items = items ?? (await lookup());
+    const file = id ? items.find((f) => f.id === id) : items[0];
+    if (id && !file) throw Error("Libreria non disponibile. Riconnettiti.");
     const index = file
       ? await request(api + "/" + file.id + "?alt=media")
       : { version: 1, decks: [] };
@@ -122,17 +127,23 @@ export function drive(token) {
       throw Error("Indice incompatibile");
     return { file, index };
   }
-  async function save(file, index) {
+  async function save(file, index, name = "Principale") {
     const items = await lookup();
-    if (
-      items.length > 1 ||
-      items[0]?.id !== file?.id ||
-      items[0]?.version !== file?.version
-    )
-      throw Error("Indice cambiato. Riconnettiti.");
+    if (file) {
+      const current = items.find((f) => f.id === file.id);
+      if (!current || current.version !== file.version)
+        throw Error("Indice cambiato. Riconnettiti.");
+    } else {
+      name = name.trim();
+      if (!name) throw Error("Indica il nome della nuova libreria");
+      if (
+        items.some((f) => libraryName(f).toLowerCase() === name.toLowerCase())
+      )
+        throw Error("Nome della libreria già in uso");
+    }
     const url = api.replace("/drive", "/upload/drive");
     const body = JSON.stringify(index);
-    const fields = "fields=id,version";
+    const fields = "fields=id,version,name";
     if (file)
       return request(url + "/" + file.id + "?uploadType=media&" + fields, {
         method: "PATCH",
@@ -140,7 +151,10 @@ export function drive(token) {
         body,
       });
     const meta = {
-      name: "gslides-library.index.json",
+      name:
+        name === "Principale"
+          ? "gslides-library.index.json"
+          : "gslides-library - " + name + ".index.json",
       mimeType: "application/json",
       appProperties: { gslidesLibrary: "index-v1" },
     };
@@ -179,5 +193,5 @@ export function drive(token) {
     if (!contentUrl) throw Error("Immagine non disponibile");
     return contentUrl;
   }
-  return { open, scan, save, load, thumbnail };
+  return { libraries: lookup, open, scan, save, load, thumbnail };
 }

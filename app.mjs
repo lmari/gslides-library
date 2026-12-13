@@ -1,4 +1,4 @@
-import { login } from "./drive.mjs";
+import { login, libraryName } from "./drive.mjs";
 import { sync, terms, matches } from "./core.mjs";
 const $ = (id) => document.getElementById(id);
 let api,
@@ -22,14 +22,73 @@ function ids(key) {
       return id;
     });
 }
+let libraries = [],
+  dirty = false;
+const controls = ["name", "roots", "excluded", "recursive"];
+for (const id of controls)
+  $(id).oninput = () => {
+    dirty = true;
+  };
+function picker() {
+  const labels = libraries.map(libraryName);
+  $("library").replaceChildren(
+    ...libraries.map(
+      (f, i) =>
+        new Option(
+          labels[i] +
+            (labels.indexOf(labels[i]) !== labels.lastIndexOf(labels[i])
+              ? " · " + f.id.slice(-6)
+              : ""),
+          f.id,
+        ),
+    ),
+    new Option("+ Nuova libreria", ""),
+  );
+  $("library").value = file?.id || "";
+  $("picker").hidden = !api;
+  $("naming").hidden = !api || !!file;
+  $("update").textContent = file ? "Aggiorna indice" : "Crea e indicizza";
+}
+function selectLibrary(data) {
+  file = data.file;
+  const c = data.index.config;
+  $("roots").value = c?.roots.join("\n") || "";
+  $("excluded").value = c?.excluded.join("\n") || "";
+  $("recursive").checked = c?.recursive ?? true;
+  $("name").value = libraries.length ? "" : "Principale";
+  $("query").value = "";
+  dirty = false;
+  picker();
+  display(data.index);
+  $("setup").hidden = !!c;
+  if (!file)
+    message("Scegli un nome e le cartelle, poi premi Crea e indicizza.");
+}
+$("library").onchange = () =>
+  run(async () => {
+    const id = $("library").value;
+    if (
+      dirty &&
+      !confirm("Cambiare libreria e scartare le modifiche non salvate?")
+    )
+      return;
+    if (!id) return selectLibrary({ index: { decks: [] } });
+    message("Apertura libreria…");
+    const data = await api.open(id);
+    selectLibrary(data);
+    localStorage.setItem("gslides-last", id);
+  });
 async function run(fn) {
-  $("connect").disabled = $("update").disabled = true;
+  for (const id of [...controls, "library", "connect", "update"])
+    $(id).disabled = true;
   try {
     await fn();
   } catch (e) {
     message("Operazione interrotta · " + e.message);
     $("setup").hidden = false;
   } finally {
+    for (const id of [...controls, "library"]) $(id).disabled = false;
+    $("library").value = file?.id || "";
     $("progress").hidden = true;
     $("update").hidden = !api;
     $("connect").disabled = false;
@@ -40,6 +99,10 @@ $("connect").onclick = () =>
   run(async () => {
     if (api) {
       api = file = null;
+      libraries = [];
+      dirty = false;
+      picker();
+      $("name").value = "";
       $("roots").value = $("excluded").value = "";
       display({ decks: [] });
       $("options").after($("connect"));
@@ -54,22 +117,28 @@ $("connect").onclick = () =>
     localStorage.setItem("gslides-client", client);
     message("Connessione a Google Drive…");
     const session = await login(client);
-    const data = await session.open();
-    const c = data.index.config;
-    if (c) {
-      $("roots").value = c.roots.join("\n");
-      $("excluded").value = c.excluded.join("\n");
-      $("recursive").checked = c.recursive;
-    }
-    display(data.index);
+    const items = await session.libraries();
+    const last = items.find(
+      (f) => f.id === localStorage.getItem("gslides-last"),
+    );
+    const data = await session.open(last?.id, items);
     api = session;
-    file = data.file;
+    libraries = items;
+    selectLibrary(data);
     $("actions").prepend($("connect"));
     $("connect").textContent = "Disconnetti";
-    $("setup").hidden = !!c;
   });
 $("update").onclick = () =>
   run(async () => {
+    const name = $("name").value.trim();
+    if (
+      !file &&
+      (!name ||
+        libraries.some(
+          (f) => libraryName(f).toLowerCase() === name.toLowerCase(),
+        ))
+    )
+      throw Error("Scegli un nome nuovo per la libreria");
     const config = {
       roots: ids("roots"),
       excluded: ids("excluded"),
@@ -119,7 +188,13 @@ $("update").onclick = () =>
     };
     bar.removeAttribute("value");
     message(next.length + " deck elaborati · Salvataggio su Drive…");
-    file = await api.save(file, index);
+    file = await api.save(file, index, name);
+    libraries = [...libraries.filter((f) => f.id !== file.id), file].sort(
+      (a, b) => libraryName(a).localeCompare(libraryName(b), "it"),
+    );
+    localStorage.setItem("gslides-last", file.id);
+    dirty = false;
+    picker();
     display(index);
     $("setup").hidden = true;
   });
