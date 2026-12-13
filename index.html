@@ -11,8 +11,7 @@
   <header>
     <h1>Slide Library</h1>
     <button id="options">Impostazioni</button
-    ><button id="connect">Connetti Drive</button
-    ><button id="update" disabled>Aggiorna indice</button>
+    ><button id="connect">Connetti Drive</button>
   </header>
   <section id="setup">
     <label
@@ -28,7 +27,11 @@
       ><input type="checkbox" checked id="recursive" /> Includi
       sottocartelle</label
     >
+    <div id="actions">
+      <button id="update" hidden disabled>Aggiorna indice</button>
+    </div>
   </section>
+  <progress id="progress" hidden aria-label="Aggiornamento indice"></progress>
   <p id="status" role="status">
     Inserisci l’ID client e connetti Drive. Per creare il primo indice scegli le
     cartelle e premi Aggiorna indice.
@@ -57,7 +60,13 @@
       <div id="empty">Seleziona un risultato per vedere la slide</div>
       <div id="viewer" hidden>
         <h2 id="title"></h2>
-        <iframe title="Anteprima Google Slides" allowfullscreen></iframe>
+        <div id="imageStatus" role="status"></div>
+        <img
+          id="image"
+          hidden
+          referrerpolicy="no-referrer"
+          alt="Slide selezionata"
+        />
         <footer>
           <button id="prev">← Precedente</button
           ><button id="next">Successiva →</button

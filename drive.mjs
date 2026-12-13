@@ -69,7 +69,8 @@ export function drive(token) {
     } while (pageToken);
     return all;
   }
-  async function scan({ roots, excluded, recursive }) {
+  async function scan({ roots, excluded, recursive }, progress = () => {}) {
+    let count = 0;
     const visited = new Set(excluded),
       files = new Map();
     async function visit(id, path = "") {
@@ -89,6 +90,7 @@ export function drive(token) {
       )
         throw Error("Cartella non accessibile " + id);
       path += dir.name;
+      progress(++count, path);
       for (const f of await list(
         "'" +
           id +
@@ -166,5 +168,16 @@ export function drive(token) {
         id +
         "?fields=slides(objectId,pageElements(shape(text,placeholder),table,wordArt,elementGroup),slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))))",
     );
-  return { open, scan, save, load };
+  async function thumbnail(deck, page) {
+    const { contentUrl } = await request(
+      "https://slides.googleapis.com/v1/presentations/" +
+        encodeURIComponent(deck) +
+        "/pages/" +
+        encodeURIComponent(page) +
+        "/thumbnail?thumbnailProperties.thumbnailSize=LARGE&thumbnailProperties.mimeType=PNG",
+    );
+    if (!contentUrl) throw Error("Immagine non disponibile");
+    return contentUrl;
+  }
+  return { open, scan, save, load, thumbnail };
 }

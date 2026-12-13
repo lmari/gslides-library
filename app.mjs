@@ -30,6 +30,8 @@ async function run(fn) {
     message("Operazione interrotta · " + e.message);
     $("setup").hidden = false;
   } finally {
+    $("progress").hidden = true;
+    $("update").hidden = !api;
     $("connect").disabled = false;
     $("update").disabled = !api;
   }
@@ -40,6 +42,7 @@ $("connect").onclick = () =>
       api = file = null;
       $("roots").value = $("excluded").value = "";
       display({ decks: [] });
+      $("options").after($("connect"));
       $("connect").textContent = "Connetti Drive";
       $("setup").hidden = false;
       message("Disconnesso");
@@ -61,6 +64,7 @@ $("connect").onclick = () =>
     display(data.index);
     api = session;
     file = data.file;
+    $("actions").prepend($("connect"));
     $("connect").textContent = "Disconnetti";
     $("setup").hidden = !!c;
   });
@@ -72,8 +76,13 @@ $("update").onclick = () =>
       recursive: $("recursive").checked,
     };
     if (!config.roots.length) throw Error("Specifica almeno una cartella");
+    const bar = $("progress");
+    bar.removeAttribute("value");
+    bar.hidden = false;
     message("Lettura cartelle…");
-    const files = await api.scan(config);
+    const files = await api.scan(config, (n, path) =>
+      message("Scansione · cartella " + n + " · " + path),
+    );
     const found = new Set(files.map((f) => f.id));
     const removed = decks.filter((d) => !found.has(d.id));
     if (
@@ -89,16 +98,27 @@ $("update").onclick = () =>
       )
     )
       return message("Aggiornamento annullato");
-    const next = await sync(decks, files, api.load, (i, n, name) =>
-      message(i + " / " + n + " · " + name),
-    );
+    const next = await sync(decks, files, api.load, (done, total, name) => {
+      bar.max = total;
+      bar.value = done;
+      message(
+        Math.floor((100 * done) / total) +
+          "% · " +
+          done +
+          " / " +
+          total +
+          " deck elaborati · In corso: " +
+          name,
+      );
+    });
     const index = {
       version: 1,
       config,
       updatedAt: new Date().toISOString(),
       decks: next,
     };
-    message("Salvataggio su Drive…");
+    bar.removeAttribute("value");
+    message(next.length + " deck elaborati · Salvataggio su Drive…");
     file = await api.save(file, index);
     display(index);
     $("setup").hidden = true;
@@ -159,7 +179,7 @@ function search() {
   $("results").replaceChildren();
   $("viewer").hidden = true;
   $("empty").hidden = false;
-  document.querySelector("iframe").src = "about:blank";
+  clearImage();
   $("detail").textContent = $("title").textContent = "";
   $("edit").removeAttribute("href");
   renderDecks();
@@ -270,6 +290,41 @@ function choose(i) {
   hit.button.scrollIntoView({ block: "nearest" });
   preview(hit.d, hit.s);
 }
+let pending;
+function clearImage() {
+  clearTimeout(pending);
+  const img = $("image");
+  img.onload = img.onerror = null;
+  img.hidden = true;
+  img.removeAttribute("src");
+  $("imageStatus").textContent = "";
+}
+function loadImage(selection) {
+  clearImage();
+  const { d, s } = selection;
+  const status = $("imageStatus");
+  status.textContent = "Caricamento anteprima…";
+  pending = setTimeout(async () => {
+    try {
+      const url = await api.thumbnail(d.id, s.id);
+      if (active !== selection) return;
+      const img = $("image");
+      img.alt = d.name + " · Slide " + s.number;
+      img.onload = () => {
+        img.hidden = false;
+        status.textContent = "";
+      };
+      img.onerror = () => {
+        status.textContent =
+          "Immagine non disponibile. Apri la slide in Google Slides.";
+      };
+      img.src = url;
+    } catch (e) {
+      if (active === selection)
+        status.textContent = "Anteprima non disponibile · " + e.message;
+    }
+  }, 200);
+}
 function preview(d, s) {
   active = { d, s };
   $("empty").hidden = true;
@@ -279,7 +334,7 @@ function preview(d, s) {
     "https://docs.google.com/presentation/d/" + encodeURIComponent(d.id) + "/";
   const id = encodeURIComponent(s.id);
   $("edit").href = base + "edit#slide=id." + id;
-  document.querySelector("iframe").src = base + "embed?slide=id." + id;
+  loadImage(active);
   $("prev").disabled = s.number === 1;
   $("next").disabled = s.number === d.slides.length;
   highlight(

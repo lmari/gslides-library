@@ -150,3 +150,16 @@ test("titoli espliciti anche dopo il corpo e migrazione singola", async () => {
     );
   }
 });
+test("anteprima statica della pagina richiesta", async () => {
+  global.fetch = async (url) => {
+    assert.equal(
+      url,
+      "https://slides.googleapis.com/v1/presentations/deck/pages/p1/thumbnail?thumbnailProperties.thumbnailSize=LARGE&thumbnailProperties.mimeType=PNG",
+    );
+    return Response.json({ contentUrl: "https://example.org/image" });
+  };
+  assert.equal(
+    await drive("test").thumbnail("deck", "p1"),
+    "https://example.org/image",
+  );
+});

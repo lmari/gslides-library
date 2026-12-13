@@ -38,7 +38,7 @@ export async function sync(old, files, load, status) {
   const cache = new Map(old.map((d) => [d.id, d])),
     decks = [];
   for (const f of files) {
-    status(decks.length + 1, files.length, f.name);
+    status(decks.length, files.length, f.name);
     const d = cache.get(f.id);
     const slides =
       d &&

@@ -125,9 +125,10 @@ mark {
   padding: 15vh 0;
   color: #62798a;
 }
-iframe {
+#image {
   width: 100%;
-  aspect-ratio: 16/10;
+  max-height: 65vh;
+  object-fit: contain;
   border: none;
 }
 footer {
@@ -202,4 +203,21 @@ h2 {
   font-weight: 400;
   font-style: normal;
   margin-top: 4px;
+}
+
+#progress {
+  width: 100%;
+  accent-color: #09695e;
+  margin-top: 12px;
+}
+#actions {
+  display: flex;
+  gap: 10px;
+}
+#actions:empty {
+  display: none;
+}
+#imageStatus:not(:empty) {
+  padding: 3rem 1rem;
+  text-align: center;
 }

@@ -1,6 +1,6 @@
 # gslides-library
 
-Cerca una slide nei testi e nelle note di più presentazioni Google Slides, visualizzala in un unico iframe e aprila nell’editor originale. Applicazione statica in italiano, senza backend, modelli di linguaggio o miniature salvate.
+Cerca una slide nei testi e nelle note di più presentazioni Google Slides, visualizzala come immagine statica e aprila nell’editor originale. Applicazione statica in italiano, senza backend, modelli di linguaggio o miniature salvate.
 
 ## Avvio locale
 
@@ -34,9 +34,9 @@ Se Google mostra “Access blocked: gslides-library has not completed the Google
 
 ## Prima ricerca
 
-Incolla in Impostazioni gli URL delle cartelle Drive, uno per riga. Per una prova scegli una cartella piccola e disabilita le sottocartelle. Le esclusioni accettano URL o ID. Premi **Aggiorna indice** e lascia aperta la pagina. La scansione riguarda le presentazioni native, ignora i collegamenti e non modifica gli originali.
+Incolla in Impostazioni gli URL delle cartelle Drive, uno per riga. Per una prova scegli una cartella piccola e disabilita le sottocartelle. Le esclusioni accettano URL o ID. Dopo la connessione trovi **Aggiorna indice** e **Disconnetti** in **Impostazioni**. Premi **Aggiorna indice** e lascia aperta la pagina. La barra indica prima la scansione delle cartelle, poi la percentuale di deck elaborati (inclusi quelli invariati), infine il salvataggio su Drive. La scansione riguarda le presentazioni native, ignora i collegamenti e non modifica gli originali.
 
-Cerca parole in qualsiasi ordine oppure una frase fra virgolette. Scegli tutte le parole o almeno una. La ricerca ignora le maiuscole e trova anche parti di parole. Il filtro cartella indica la cartella diretta. Usa ↑ e ↓ per scorrere i risultati, Precedente e Successiva per esplorare il deck. Il visualizzatore embed richiede una sessione Google con accesso al deck nel browser. In caso di problemi usa il link diretto. Testo nelle immagini e OCR non sono inclusi.
+Cerca parole in qualsiasi ordine oppure una frase fra virgolette. Scegli tutte le parole o almeno una. La ricerca ignora le maiuscole e trova anche parti di parole. Il filtro cartella indica la cartella diretta. Usa ↑ e ↓ per scorrere i risultati, Precedente e Successiva per esplorare il deck. L’anteprima mostra la slide intera senza animazioni. Google Slides genera un PNG su richiesta solo per la slide selezionata. L’app non salva immagini o URL nell’indice. In caso di problemi usa il link diretto. Testo nelle immagini e OCR non sono inclusi.
 
 ## Dati e aggiornamenti
 
