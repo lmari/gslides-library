@@ -210,7 +210,12 @@ h2 {
   accent-color: #09695e;
   margin-top: 12px;
 }
+#trash {
+  color: #a12727;
+  border-color: #debaba;
+}
 #actions {
+  flex-wrap: wrap;
   display: flex;
   gap: 10px;
 }

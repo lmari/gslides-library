@@ -200,3 +200,33 @@ test("librerie indipendenti, compatibilità, conflitti e duplicati", async () =>
   await assert.rejects(session.save(null, index, "Principale"), /in uso/);
   await assert.rejects(session.open("c"), /non disponibile/);
 });
+test("rinomina e cestino modificano solo i metadati dell’indice corrente", async () => {
+  const api = drive("test");
+  let f = { id: "one", name: "gslides-library.index.json", version: "1" };
+  const other = {
+    id: "two",
+    name: "gslides-library - Corso.index.json",
+    version: "2",
+  };
+  const writes = [];
+  global.fetch = async (url, o) => {
+    if (!o.method) return Response.json({ files: [other, f] });
+    assert.equal(o.method, "PATCH");
+    assert.equal(new URL(url).pathname, "/drive/v3/files/one");
+    const patch = JSON.parse(o.body);
+    writes.push(patch);
+    f = { ...f, ...patch, version: String(Number(f.version) + 1) };
+    return Response.json(f);
+  };
+  const old = f;
+  await assert.rejects(api.rename(f, "  "), /nome/);
+  await assert.rejects(api.rename(f, " corso "), /in uso/);
+  await assert.rejects(api.trash({ id: "missing" }), /cambiato/);
+  const renamed = await api.rename(f, "  IA  ");
+  await assert.rejects(api.trash(old), /cambiato/);
+  await api.trash(renamed);
+  assert.deepEqual(writes, [
+    { name: "gslides-library - IA.index.json" },
+    { trashed: true },
+  ]);
+});

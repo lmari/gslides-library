@@ -45,6 +45,7 @@ function picker() {
     new Option("+ Nuova libreria", ""),
   );
   $("library").value = file?.id || "";
+  $("rename").hidden = $("trash").hidden = !file;
   $("picker").hidden = !api;
   $("naming").hidden = !api || !!file;
   $("update").textContent = file ? "Aggiorna indice" : "Crea e indicizza";
@@ -78,8 +79,73 @@ $("library").onchange = () =>
     selectLibrary(data);
     localStorage.setItem("gslides-last", id);
   });
+function rememberFile() {
+  libraries = [...libraries.filter((f) => f.id !== file.id), file].sort(
+    (a, b) => libraryName(a).localeCompare(libraryName(b), "it"),
+  );
+  localStorage.setItem("gslides-last", file.id);
+
+  picker();
+}
+$("rename").onclick = () =>
+  run(async () => {
+    if (!file) return;
+    const old = libraryName(file);
+    const name = prompt("Nuovo nome della libreria «" + old + "»", old)?.trim();
+    if (name === undefined || name === old) return;
+    message("Rinomina in corso…");
+    file = await api.rename(file, name);
+    rememberFile();
+    message("Libreria rinominata in «" + libraryName(file) + "».");
+  });
+$("trash").onclick = () =>
+  run(async () => {
+    if (!file) return;
+    const label = $("library").selectedOptions[0].text;
+    if (
+      !confirm(
+        "Spostare nel cestino di Google Drive l’indice della libreria «" +
+          label +
+          "»?\n\n" +
+          file.name +
+          "\n\nLe presentazioni e le altre librerie rimarranno intatte." +
+          (dirty ? " Le modifiche non salvate andranno perse." : ""),
+      )
+    )
+      return;
+    message("Spostamento nel cestino…");
+    await api.trash(file);
+    libraries = libraries.filter((f) => f.id !== file.id);
+    localStorage.removeItem("gslides-last");
+    selectLibrary({ index: { decks: [] } });
+    const notice = "Indice di «" + label + "» spostato nel cestino.";
+    if (libraries.length) {
+      try {
+        selectLibrary(await api.open(libraries[0].id));
+        localStorage.setItem("gslides-last", file.id);
+      } catch (e) {
+        message(
+          notice + " Impossibile aprire la libreria successiva. " + e.message,
+        );
+        return;
+      }
+    }
+    message(
+      notice +
+        (file
+          ? " Libreria aperta: " + libraryName(file)
+          : " Puoi creare una nuova libreria."),
+    );
+  });
 async function run(fn) {
-  for (const id of [...controls, "library", "connect", "update"])
+  for (const id of [
+    ...controls,
+    "rename",
+    "trash",
+    "library",
+    "connect",
+    "update",
+  ])
     $(id).disabled = true;
   try {
     await fn();
@@ -87,7 +153,8 @@ async function run(fn) {
     message("Operazione interrotta · " + e.message);
     $("setup").hidden = false;
   } finally {
-    for (const id of [...controls, "library"]) $(id).disabled = false;
+    for (const id of [...controls, "rename", "trash", "library"])
+      $(id).disabled = false;
     $("library").value = file?.id || "";
     $("progress").hidden = true;
     $("update").hidden = !api;
@@ -189,12 +256,8 @@ $("update").onclick = () =>
     bar.removeAttribute("value");
     message(next.length + " deck elaborati · Salvataggio su Drive…");
     file = await api.save(file, index, name);
-    libraries = [...libraries.filter((f) => f.id !== file.id), file].sort(
-      (a, b) => libraryName(a).localeCompare(libraryName(b), "it"),
-    );
-    localStorage.setItem("gslides-last", file.id);
     dirty = false;
-    picker();
+    rememberFile();
     display(index);
     $("setup").hidden = true;
   });

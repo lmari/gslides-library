@@ -42,7 +42,12 @@ Cerca parole in qualsiasi ordine oppure una frase fra virgolette. Scegli tutte l
 
 Il menu **Libreria** in alto apre un indice alla volta. Se avevi già un indice, compare come **Principale** senza migrazione. Scegli **+ Nuova libreria**, indica un nome distinto e le cartelle in **Impostazioni**, poi premi **Crea e indicizza**. La nuova libreria viene salvata solo dopo la scansione. Se cambi libreria la ricerca si azzera e vengono ripristinate le impostazioni del nuovo indice.
 
-Una presentazione può appartenere a più librerie. Ricerca e aggiornamento riguardano solo quella aperta. Per rinominare una libreria puoi rinominare il suo file su Drive mantenendo il formato `gslides-library - Nome.index.json`, poi disconnetterti e riconnetterti. Per rimuoverla dal menu sposta nel cestino solo il relativo indice e riconnettiti. I deck originali restano intatti.
+Una presentazione può appartenere a più librerie. Ricerca e aggiornamento riguardano solo quella aperta.
+
+In **Impostazioni** trovi due comandi per la libreria selezionata.
+
+- **Rinomina libreria** cambia il nome del file JSON su Drive senza rileggere i deck. Scegli un nome univoco di massimo 80 caratteri.
+- **Cancella indice…** chiede conferma e sposta nel cestino di Drive solo quel file JSON, comprese le impostazioni della libreria. Le presentazioni e le altre librerie restano intatte. Si apre un’altra libreria, oppure il modulo di creazione se hai rimosso l’ultima. Per recuperare un indice ancora nel cestino, ripristinalo in Drive e riconnettiti all’app.
 
 ## Dati e aggiornamenti
 
