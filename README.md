@@ -1,1 +1,44 @@
 # gslides-library
+
+Cerca una slide nei testi e nelle note di più presentazioni Google Slides, visualizzala in un unico iframe e aprila nell’editor originale. Applicazione statica in italiano, senza backend, modelli di linguaggio o miniature salvate.
+
+## Avvio locale
+
+Con Python 3 e Git installati, esegui
+
+```sh
+git clone https://github.com/lmari/gslides-library.git
+cd gslides-library
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Apri [localhost:8000](http://localhost:8000). Non occorrono npm o una compilazione. Serve una connessione a Internet.
+
+## Google Cloud · una volta sola
+
+1. Nella [console](https://console.cloud.google.com/) scegli o crea il progetto. Abilita Google Drive API e Google Slides API nella libreria delle API.
+2. In Google Auth Platform configura Branding e Audience. Per un progetto esterno in modalità Test aggiungi l’account Google che userai fra gli utenti di prova.
+3. In Data Access aggiungi gli ambiti seguenti, con prefisso `https://www.googleapis.com/auth/`.
+   - `drive.metadata.readonly` per elencare cartelle e file.
+   - `presentations.readonly` per leggere le presentazioni.
+   - `drive.file` per creare e aggiornare il file dell’indice.
+4. In Clients crea un client OAuth di tipo Applicazione web con origine JavaScript autorizzata `http://localhost:8000`. Se usi GitHub Pages aggiungi anche l’origine HTTPS del sito senza percorso. Puoi usare Pages servendo la radice di main. Usa solo origini che controlli.
+5. Incolla nell’app il solo ID client che termina in `.apps.googleusercontent.com`. Non inserire mai un client secret. Premi **Connetti Drive** e concedi tutti e tre gli ambiti. Se il popup è bloccato abilitalo per il sito.
+
+## Prima ricerca
+
+Incolla in Impostazioni gli URL delle cartelle Drive, uno per riga. Per una prova scegli una cartella piccola e disabilita le sottocartelle. Le esclusioni accettano URL o ID. Premi **Aggiorna indice** e lascia aperta la pagina. La scansione riguarda le presentazioni native, ignora i collegamenti e non modifica gli originali.
+
+Cerca parole in qualsiasi ordine oppure una frase fra virgolette. Scegli tutte le parole o almeno una. La ricerca ignora le maiuscole e trova anche parti di parole. Il filtro cartella indica la cartella diretta. Usa ↑ e ↓ per scorrere i risultati, Precedente e Successiva per esplorare il deck. Il visualizzatore embed richiede una sessione Google con accesso al deck nel browser. In caso di problemi usa il link diretto. Testo nelle immagini e OCR non sono inclusi.
+
+## Dati e aggiornamenti
+
+L’app crea nella radice di Il mio Drive un file `gslides-library.index.json` con configurazione, data e presentazioni. Ogni presentazione contiene id, nome, percorso, versione e slide con id, numero, testo e note. La casella Note controlla solo la ricerca e la visualizzazione. L’indice contiene anche le note private. Evita di condividerlo o pubblicarlo su GitHub.
+
+Lo stesso progetto OAuth ritrova il file tramite una proprietà privata di Drive. A ogni connessione legge l’indice esistente. Aggiorna indice rilegge solo i deck nuovi o cambiati, richiede conferma per le rimozioni dall’indice e salva dopo la scansione completa. Se una radice è stata eliminata toglila dalle impostazioni. Evita aggiornamenti simultanei. Con una sessione scaduta disconnettiti, riconnettiti e ripeti. Solo l’ID client viene memorizzato nel localStorage. Disconnetti chiude la sessione dell’app senza disconnettere Google.
+
+## Verifica
+
+Con Node.js 22 o successivo esegui `node --test test.mjs`. I test simulano Drive. Per una verifica reale aggiorna due volte, aggiungi un deck di prova, modificalo e spostalo fuori dalla cartella, aggiornando dopo ogni operazione.
+
+Licenza MPL 2.0. Vedi LICENSE.

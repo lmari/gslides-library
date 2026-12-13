@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { slide, sync, terms, matches } from "./core.mjs";
+import { drive } from "./drive.mjs";
+
+const text = (content) => ({ textElements: [{ textRun: { content } }] });
+test("gruppi, tabelle e sole note del relatore", () => {
+  const s = slide(
+    {
+      objectId: "p",
+      pageElements: [
+        { elementGroup: { children: [{ shape: { text: text("A") } }] } },
+        { table: { tableRows: [{ tableCells: [{ text: text("B") }] }] } },
+      ],
+      slideProperties: {
+        notesPage: {
+          notesProperties: { speakerNotesObjectId: "n" },
+          pageElements: [{ objectId: "n", shape: { text: text("C") } }],
+        },
+      },
+    },
+    0,
+  );
+  assert.deepEqual(s, { id: "p", number: 1, text: "A\nB", notes: "C" });
+});
+test("frasi, AND e OR", () => {
+  const w = terms('"machine learning" Esempi');
+  assert(matches("Esempi di Machine Learning", w, false));
+  assert(!matches("learning machine esempi", w, false));
+  assert(matches("esempi", w, true));
+});
+test("riuso, modifica, aggiunta, cancellazione e interruzione", async () => {
+  const old = ["a", "b", "c"].map((id) => ({
+    id,
+    name: id,
+    version: "1",
+    slides: [],
+  }));
+  const files = [old[0], { ...old[1], version: "2" }, { id: "d", name: "d" }];
+  const reads = [];
+  const next = await sync(
+    old,
+    files,
+    async (id) => {
+      reads.push(id);
+      return { slides: [] };
+    },
+    () => {},
+  );
+  assert.deepEqual(reads, ["b", "d"]);
+  assert.deepEqual(
+    next.map((x) => x.id),
+    ["a", "b", "d"],
+  );
+  await assert.rejects(
+    sync(
+      old,
+      files,
+      async () => {
+        throw Error("offline");
+      },
+      () => {},
+    ),
+  );
+  assert.equal(old[1].version, "1");
+});
+test("paginazione, esclusioni, radici sovrapposte e ricerca incompleta", async () => {
+  const dir = {
+    mimeType: "application/vnd.google-apps.folder",
+    capabilities: { canListChildren: true },
+    name: "Test",
+  };
+  const session = drive("test");
+  const config = { roots: ["a", "b"], excluded: ["c"], recursive: true };
+  const replies = [
+    dir,
+    {
+      files: [
+        { ...dir, id: "b" },
+        { ...dir, id: "c" },
+      ],
+      nextPageToken: "next",
+    },
+    { files: [{ id: "p" }] },
+    dir,
+    { files: [] },
+    dir,
+    { incompleteSearch: true },
+  ];
+  global.fetch = async () => Response.json(replies.shift());
+  assert.deepEqual(
+    (await session.scan(config)).map((f) => f.id),
+    ["p"],
+  );
+  await assert.rejects(session.scan(config), /incompleta/);
+});
+test("apertura, creazione, aggiornamento e conflitto", async () => {
+  const session = drive("test");
+  const index = { version: 1, decks: [] };
+  const f = { id: "file", version: "1" };
+  const replies = [
+    { files: [] },
+    f,
+    { files: [f] },
+    index,
+    { files: [f] },
+    { ...f, version: "2" },
+    { files: [] },
+  ];
+  global.fetch = async (url, o) => {
+    if (o.method === "POST") assert(o.body.includes(JSON.stringify(index)));
+    if (o.method === "PATCH") assert.equal(o.body, JSON.stringify(index));
+    return Response.json(replies.shift());
+  };
+  assert.deepEqual(await session.save(null, index), f);
+  assert.deepEqual((await session.open()).index, index);
+  assert.equal((await session.save(f, index)).version, "2");
+  await assert.rejects(session.save(f, index), /cambiato/);
+});

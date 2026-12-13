@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Slide Library</title>
+  <link rel="stylesheet" href="style.css" />
+  <script async src="https://accounts.google.com/gsi/client"></script>
+  <script type="module" src="app.mjs"></script>
+  <header>
+    <h1>Slide Library</h1>
+    <button id="options">Impostazioni</button
+    ><button id="connect">Connetti Drive</button
+    ><button id="update" disabled>Aggiorna indice</button>
+  </header>
+  <section id="setup">
+    <label
+      >ID client OAuth Google<input
+        id="client"
+        placeholder="…apps.googleusercontent.com"
+    /></label>
+    <label
+      >Cartelle Drive · un URL o ID per riga<textarea id="roots"></textarea>
+    </label>
+    <label>Cartelle escluse<textarea id="excluded"></textarea></label>
+    <label
+      ><input type="checkbox" checked id="recursive" /> Includi
+      sottocartelle</label
+    >
+  </section>
+  <p id="status" role="status">
+    Inserisci l’ID client e connetti Drive. Per creare il primo indice scegli le
+    cartelle e premi Aggiorna indice.
+  </p>
+  <nav>
+    <input
+      id="query"
+      type="search"
+      placeholder='Cerca parole o "frasi esatte"'
+      aria-label="Ricerca"
+    />
+    <select id="logic" aria-label="Criterio">
+      <option>Tutte le parole</option>
+      <option>Almeno una</option>
+    </select>
+    <label><input type="checkbox" id="notes" checked /> Note</label>
+    <select id="folder" aria-label="Cartella"></select
+    ><select id="deck" aria-label="Presentazione"></select>
+  </nav>
+  <main>
+    <aside>
+      <b id="count"></b>
+      <div id="results"></div>
+    </aside>
+    <article>
+      <div id="empty">Seleziona un risultato per vedere la slide</div>
+      <div id="viewer" hidden>
+        <h2 id="title"></h2>
+        <iframe title="Anteprima Google Slides" allowfullscreen></iframe>
+        <footer>
+          <button id="prev">← Precedente</button
+          ><button id="next">Successiva →</button
+          ><a target="_blank" rel="noopener" id="edit"
+            >Apri in Google Slides ↗</a
+          >
+        </footer>
+        <p id="detail"></p>
+      </div>
+    </article>
+  </main>
+</html>
